@@ -113,3 +113,4 @@ class ActionBot:
         with allure.step(label):
             select = self._get_select(by)
             return [option.text for option in select.options]
+
