@@ -9,6 +9,7 @@ from selenium.webdriver.support.ui import Select, WebDriverWait
 
 from pages.types import Locator
 
+
 class ActionBot:
     def __init__(self, driver: WebDriver, timeout: int = 10) -> None:
         self.driver = driver
@@ -21,8 +22,9 @@ class ActionBot:
     def _resolve_step_name(step_name: str | None, fallback: str) -> str:
         return step_name or fallback
 
-    def _wait_present(self, by: Locator) -> WebElement:
-        return self.wait.until(EC.presence_of_element_located(by))
+    def _wait_present(self, by: Locator, timeout: int | None = None) -> WebElement:
+        wait = self.wait if timeout is None else WebDriverWait(self.driver, timeout)
+        return wait.until(EC.presence_of_element_located(by))
 
     def _wait_clickable(self, by: Locator) -> WebElement:
         return self.wait.until(EC.element_to_be_clickable(by))
@@ -57,10 +59,10 @@ class ActionBot:
             element.clear()
             element.send_keys(text)
 
-    def element_text(self, by: Locator, step_name: str | None = None) -> str:
+    def element_text(self, by: Locator, step_name: str | None = None, timeout: int | None = None) -> str:
         label = self._resolve_step_name(step_name, f'Get element text: {by}')
         with allure.step(label):
-            return self._wait_present(by).text
+            return self._wait_present(by, timeout=timeout).text
 
     def scroll_to_element(self, by: Locator, step_name: str | None = None) -> None:
         label = self._resolve_step_name(step_name, f'Scroll to element: {by}')
@@ -80,12 +82,11 @@ class ActionBot:
             y: int,
             step_name: str | None = None,
     ) -> None:
-        label = self._resolve_step_name(step_name,f'Scroll from element {by} by x={x}, y={y}')
+        label = self._resolve_step_name(step_name, f'Scroll from element {by} by x={x}, y={y}')
         with allure.step(label):
             element = self._wait_present(by)
             scroll_origin = ScrollOrigin.from_element(element)
             ActionChains(self.driver).scroll_from_origin(scroll_origin, x, y).perform()
-
 
     def select_by_visible_text(self, by: Locator, text: str, step_name: str | None = None) -> None:
         label = self._resolve_step_name(step_name, f'Select option by visible text "{text}": {by}')
@@ -102,15 +103,10 @@ class ActionBot:
         with allure.step(label):
             self._get_select(by).select_by_index(index)
 
-
     def get_selected_option_text(self, by: Locator, step_name: str | None = None) -> str:
         label = self._resolve_step_name(step_name, f'Get selected option text: {by}')
         with allure.step(label):
             return self._get_select(by).first_selected_option.text
 
     def get_all_option_texts(self, by: Locator, step_name: str | None = None) -> list[str]:
-        label = self._resolve_step_name(step_name, f'Get all option texts: {by}')
-        with allure.step(label):
-            select = self._get_select(by)
             return [option.text for option in select.options]
-

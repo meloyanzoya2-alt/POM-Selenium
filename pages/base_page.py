@@ -46,7 +46,10 @@ class BasePage:
         with allure.step(label):
             return self.wait.until(EC.presence_of_element_located(by))
 
-
+    def wait_for_clickable(self, by: Locator, step_name: str | None = None) -> WebElement:
+        label = self._resolve_step_name(step_name, f'Wait for element to be clickable: {by}')
+        with allure.step(label):
+            return self.wait.until(EC.element_to_be_clickable(by))
 
     def wait_for_element_visible(self, by: Locator, step_name: str | None = None) -> WebElement:
         label = self._resolve_step_name(step_name, f'Wait for element presence: {by}')
@@ -59,13 +62,6 @@ class BasePage:
             return True
         except TimeoutException:
             return False
-
-
-
-    def wait_for_clickable(self, by: Locator, step_name: str | None = None) -> WebElement:
-        label = self._resolve_step_name(step_name, f'Wait for element to be clickable: {by}')
-        with allure.step(label):
-            return self.wait.until(EC.element_to_be_clickable(by))
 
     # ----------------------------
     # Navigation
@@ -113,12 +109,11 @@ class BasePage:
 
             raise ValueError("action must be 'accept' or 'dismiss'")
 
-    def get_alert_text(self,stem_name: str | None = None) -> str | None:
-        label = self._resolve_step_name(stem_name, 'Get alert text')
+    def get_alert_text(self, step_name: str | None = None) -> str | None:
+        label = self._resolve_step_name(step_name, 'Get alert text')
         with allure.step(label):
             try:
                 alert = self.wait.until(EC.alert_is_present())
-
                 return alert.text
             except TimeoutException:
                 return None
